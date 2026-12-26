@@ -784,11 +784,19 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show)
 	else
 		app.font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 	LOGFONT lf;
-	GetObject(app.font, sizeof(lf), &lf);
+	if (!app.font || !GetObject(app.font, sizeof(lf), &lf) ||
+	    lf.lfHeight == 0) {
+		app.font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+		GetObject(app.font, sizeof(lf), &lf);
+	}
 	lf.lfWeight = FW_BOLD;
 	app.bold_font = CreateFontIndirect(&lf);
+	if (!app.bold_font)
+		app.bold_font = app.font;
 	lf.lfHeight = lf.lfHeight * 2;
 	app.big_font = CreateFontIndirect(&lf);
+	if (!app.big_font)
+		app.big_font = app.bold_font;
 	app.mono_font = font("Lucida Console", 10, FW_NORMAL);
 	if (!app.mono_font)
 		app.mono_font = font("Courier New", 10, FW_NORMAL);

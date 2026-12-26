@@ -4,6 +4,30 @@
 
 [![part of D-Modem suite](https://raw.githubusercontent.com/D-Modem/brand/main/badges/d-modem-suite.svg)](https://github.com/D-Modem)
 
+Building instructions for this fork. Worked on Ubuntu:
+
+``` 
+git clone --branch fix-font-fallback --recurse-submodules \
+  https://github.com/flaep/gui.git
+cd gui
+
+sudo apt install cmake ninja-build clang llvm g++ libx11-dev \
+  libusb-1.0-0-dev libasound2-dev libwayland-dev libxkbcommon-dev
+
+git clone https://github.com/clang-retro/mfc.git ../mfc
+cd ../mfc
+git submodule update --init --recursive
+cd ../gui
+
+cmake -S . -B build -G Ninja -DDMODEM_GUI_WINPORT=ON \
+  -DCLANG_RETRO_MFC="$PWD/../mfc" \
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake --build build --target dmodem-win32
+WINPORT_BACKEND=wayland ./build/winport/dmodem-win32
+
+```
+
+
 The D-Modem desktop app is one Win32 app for Windows, macOS, Linux and
 Haiku. The
 site of the app is <https://d-modem.github.io/gui/>.
